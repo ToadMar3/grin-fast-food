@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10100f">
+  <meta name="description" content="$GRIN — Got Rugged Into Nihility. Play the arcade, chase the high score.">
+  <title>$GRIN Arcade — Got Rugged Into Nihility</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10100f;
+      --panel: #191916;
+      --ink: #f1f0df;
+      --muted: #aaa996;
+      --acid: #c8ff41;
+      --pink: #ff5ca8;
+      --line: #38382e;
+      --pixel: "Courier New", Courier, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% 0%, #27291d 0, var(--bg) 58%);
+      color: var(--ink);
+      font-family: var(--pixel);
+      letter-spacing: .02em;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .wrap { width: min(100% - 32px, 960px); margin: 0 auto; padding: 28px 0 42px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 32px; }
+    .brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font-weight: 900; }
+    .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border: 2px solid var(--acid); color: var(--acid); font-size: 19px; box-shadow: 4px 4px 0 var(--acid); }
+    .brand small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; font-weight: 400; letter-spacing: .12em; }
+    .status { color: var(--acid); font-size: 11px; }
+    .hero { text-align: center; margin: 0 auto 25px; }
+    .eyebrow { color: var(--pink); font-size: 11px; letter-spacing: .22em; }
+    h1 { margin: 10px 0 8px; font-size: clamp(38px, 9vw, 76px); line-height: .96; letter-spacing: -.08em; }
+    h1 span { color: var(--acid); }
+    .tagline { margin: 0; color: var(--muted); font-size: clamp(12px, 2.8vw, 15px); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(235px, .75fr); gap: 18px; align-items: start; }
+    .card { border: 1px solid var(--line); background: rgba(25,25,22,.92); box-shadow: 7px 7px 0 #090909; }
+    .game-card { padding: 14px; }
+    .scorebar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 3px 13px; }
+    .score-label { font-size: 10px; color: var(--muted); }
+    .scores { font-size: 22px; font-weight: bold; color: var(--acid); }
+    .scores span { color: var(--muted); padding: 0 8px; }
+    .game-shell { position: relative; overflow: hidden; border: 1px solid #444438; background: #080908; }
+    canvas { display: block; width: 100%; aspect-ratio: 16 / 10; image-rendering: pixelated; }
+    .overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; background: rgba(5,6,5,.78); }
+    .overlay[hidden] { display: none; }
+    .overlay-box { max-width: 380px; }
+    .overlay h2 { margin: 0 0 10px; color: var(--acid); font-size: clamp(21px, 5vw, 30px); }
+    .overlay p { margin: 0 0 18px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .primary, .secondary, .move-btn { border: 1px solid var(--acid); background: var(--acid); color: #14150e; font-weight: bold; cursor: pointer; }
+    .primary { padding: 12px 20px; min-width: 150px; }
+    .primary:hover, .move-btn:hover { background: #dcff8a; }
+    .controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 3px 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .touch-controls { display: none; gap: 8px; }
+    .move-btn { width: 48px; height: 38px; background: transparent; color: var(--acid); touch-action: none; }
+    .side { display: grid; gap: 18px; }
+    .side-card { padding: 16px; }
+    .section-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 15px; font-size: 13px; }
+    .section-title span { color: var(--acid); }
+    .leaderboard { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .leaderboard th { padding: 0 0 9px; color: var(--muted); text-align: left; font-weight: normal; }
+    .leaderboard td { padding: 9px 0; border-top: 1px dashed #39392e; }
+    .leaderboard th:last-child, .leaderboard td:last-child { text-align: right; }
+    .rank { color: var(--pink); }
+    .empty { color: var(--muted); text-align: center !important; padding: 18px 0 !important; }
+    .fine-print { margin: 11px 0 0; color: #77776b; font-size: 9px; line-height: 1.5; }
+    .about p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .about strong { color: var(--acid); }
+    .entry { display: flex; gap: 7px; margin-top: 14px; }
+    .entry input { width: 84px; min-width: 0; padding: 9px 8px; border: 1px solid var(--line); background: #0c0d0b; color: var(--acid); text-transform: uppercase; text-align: center; letter-spacing: .2em; }
+    .entry button { padding: 9px 10px; border: 1px solid var(--acid); background: transparent; color: var(--acid); cursor: pointer; font-size: 10px; }
+    .entry[hidden] { display: none; }
+    footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 31px; color: #727267; font-size: 9px; line-height: 1.6; }
+    footer a { color: var(--acid); }
+    @media (max-width: 700px) {
+      .wrap { width: min(100% - 22px, 560px); padding-top: 18px; }
+      header { margin-bottom: 25px; }
+      .layout { grid-template-columns: 1fr; }
+      .side { grid-template-columns: 1fr; }
+      .game-card { padding: 9px; }
+      .controls { align-items: flex-start; }
+      .touch-controls { display: flex; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#top" aria-label="$GRIN Arcade home">
+        <span class="brand-mark">G!</span><span>$GRIN<small>ARCADE DIVISION</small></span>
+      </a>
+      <div class="status">● INSERT COIN (JUST KIDDING)</div>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="eyebrow">WELCOME TO THE AFTERPARTY</div>
+        <h1 id="page-title"><span>$GRIN</span> ARCADE</h1>
+        <p class="tagline">Got Rugged Into Nihility. At least the games are free.</p>
+      </section>
+
+      <div class="layout">
+        <section class="card game-card" aria-label="GRIN Pong game">
+          <div class="scorebar">
+            <div><div class="score-label">YOU</div><div class="scores" id="player-score">00</div></div>
+            <div class="score-label" style="text-align:center">FIRST TO 5<br>WINS</div>
+            <div style="text-align:right"><div class="score-label">THE VOID</div><div class="scores" id="cpu-score">00</div></div>
+          </div>
+          <div class="game-shell">
+            <canvas id="game" width="800" height="500" aria-label="Pong game. Move your paddle with W and S or the up and down arrow keys."></canvas>
+            <div class="overlay" id="overlay">
+              <div class="overlay-box">
+                <h2 id="overlay-title">READY PLAYER ONE?</h2>
+                <p id="overlay-copy">A little Pong for the end of the world. Move with <strong>W / S</strong> or <strong>↑ / ↓</strong>. First to 5 takes the round.</p>
+                <button class="primary" id="start-button" type="button">START GAME</button>
+              </div>
+            </div>
+          </div>
+          <div class="controls">
+            <span>MOVE: W / S or ↑ / ↓<br>Press SPACE to start or serve</span>
+            <div class="touch-controls" aria-label="Touch paddle controls">
+              <button class="move-btn" id="up-button" type="button" aria-label="Move paddle up">▲</button>
+              <button class="move-btn" id="down-button" type="button" aria-label="Move paddle down">▼</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side">
+          <section class="card side-card" aria-labelledby="leaderboard-title">
+            <h2 class="section-title" id="leaderboard-title"><span>▣</span> LOCAL LEGENDS <span>▣</span></h2>
+            <table class="leaderboard">
+              <thead><tr><th>#</th><th>INITIALS</th><th>SCORE</th></tr></thead>
+              <tbody id="leaderboard-body"><tr><td class="empty" colspan="3">NO SCORES YET. MAKE HISTORY.</td></tr></tbody>
+            </table>
+            <p class="fine-print">Scores are saved in this browser on this device. Personal bests, not a shared global leaderboard.</p>
+            <form class="entry" id="initials-form" hidden>
+              <label class="score-label" for="initials" style="align-self:center">NEW HIGH SCORE!</label>
+              <input id="initials" name="initials" maxlength="3" minlength="1" pattern="[A-Za-z0-9]{1,3}" autocomplete="off" placeholder="AAA" aria-label="Enter up to three initials" required>
+              <button type="submit">SAVE</button>
+            </form>
+          </section>
+          <section class="card side-card about">
+            <h2 class="section-title"><span>✳</span> WHAT IS GRIN?</h2>
+            <p><strong>Got Rugged Into Nihility.</strong> A meme, a game, an arcade cabinet for the internet. This page is for entertainment only—no coin purchase required, and no promise of value or returns.</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer><span>© $GRIN ARCADE · FOR FUN, NOT FINANCIAL ADVICE.</span><span>CHANGE THE COPY, COLORS, OR GAME SETTINGS right here in <a href="https://github.com/ToadMar3/grin-fast-food">the repo</a>.</span></footer>
+  </div>
+
+  <script>
+    // Easy game tweaks: adjust these values to change paddle speed, ball speed, or winning score.
+    const WIN_SCORE = 5;
+    const PADDLE_SPEED = 7;
+    const BALL_SPEED = 5;
+    const SCORE_KEY = 'grin-arcade-high-scores-v1';
+
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlay-title');
+    const overlayCopy = document.getElementById('overlay-copy');
+    const startButton = document.getElementById('start-button');
+    const initialsForm = document.getElementById('initials-form');
+    const initialsInput = document.getElementById('initials');
+    const playerScoreEl = document.getElementById('player-score');
+    const cpuScoreEl = document.getElementById('cpu-score');
+    const scoreBody = document.getElementById('leaderboard-body');
+
+    const W = canvas.width, H = canvas.height;
+    const paddle = { w: 12, h: 86, x: 28, y: H / 2 - 43 };
+    const cpu = { w: 12, h: 86, x: W - 40, y: H / 2 - 43 };
+    const ball = { x: W / 2, y: H / 2, r: 8, vx: BALL_SPEED, vy: 2 };
+    const keys = new Set();
+    let playerScore = 0, cpuScore = 0, running = false, waitingForServe = false;
+    let lastTime = 0, pendingScore = null;
+
+    function getScores() {
+      try {
+        const scores = JSON.parse(localStorage.getItem(SCORE_KEY) || '[]');
+        return Array.isArray(scores) ? scores.filter(s => s && /^[A-Z0-9]{1,3}$/.test(s.name) && Number.isFinite(s.score)) : [];
+      } catch { return []; }
+    }
+
+    function renderScores() {
+      const scores = getScores().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name)).slice(0, 10);
+      scoreBody.replaceChildren();
+      if (!scores.length) {
+        const row = scoreBody.insertRow();
+        const cell = row.insertCell(); cell.colSpan = 3; cell.className = 'empty'; cell.textContent = 'NO SCORES YET. MAKE HISTORY.';
+        return;
+      }
+      scores.forEach((entry, index) => {
+        const row = scoreBody.insertRow();
+        const rank = row.insertCell(); rank.className = 'rank'; rank.textContent = String(index + 1).padStart(2, '0');
+        row.insertCell().textContent = entry.name;
+        row.insertCell().textContent = String(entry.score).padStart(2, '0');
+      });
+    }
+
+    function resetBall(direction = Math.random() < .5 ? -1 : 1) {
+      ball.x = W / 2; ball.y = H / 2;
+      ball.vx = BALL_SPEED * direction;
+      ball.vy = (Math.random() * 2 - 1) * BALL_SPEED * .65;
+    }
+
+    function beginGame() {
+      playerScore = 0; cpuScore = 0;
+      paddle.y = H / 2 - paddle.h / 2; cpu.y = H / 2 - cpu.h / 2;
+      playerScoreEl.textContent = '00'; cpuScoreEl.textContent = '00';
+      initialsForm.hidden = true;
+      overlay.hidden = true;
+      running = true; waitingForServe = false;
+      resetBall(Math.random() < .5 ? -1 : 1);
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    }
+
+    function finishGame(won) {
+      running = false; waitingForServe = false;
+      overlayTitle.textContent = won ? 'YOU BEAT THE VOID!' : 'THE VOID WINS THIS ROUND';
+      overlayCopy.textContent = won ? 'Nice run. Enter up to three initials to save your score on this device.' : 'The void got you this time. Run it back and chase the high score.';
+      startButton.textContent = 'PLAY AGAIN';
+      overlay.hidden = false;
+      const current = getScores().sort((a, b) => b.score - a.score);
+      if (won || current.length < 10 || playerScore > current[current.length - 1].score) {
+        pendingScore = playerScore;
+        initialsForm.hidden = false;
+        initialsInput.focus({ preventScroll: true });
+      }
+    }
+
+    function pointFor(player) {
+      if (player) playerScore++; else cpuScore++;
+      playerScoreEl.textContent = String(playerScore).padStart(2, '0');
+      cpuScoreEl.textContent = String(cpuScore).padStart(2, '0');
+      if (playerScore >= WIN_SCORE || cpuScore >= WIN_SCORE) {
+        finishGame(playerScore >= WIN_SCORE);
+        return;
+      }
+      resetBall(player ? -1 : 1);
+      running = false; waitingForServe = true;
+      overlayTitle.textContent = player ? 'POINT! READY?' : 'OOPS. READY?';
+      overlayCopy.textContent = 'Press SPACE, ENTER, or START to serve the next ball.';
+      startButton.textContent = 'SERVE';
+      overlay.hidden = false;
+    }
+
+    function draw() {
+      ctx.fillStyle = '#080908'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#45463a'; ctx.setLineDash([9, 12]); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#c8ff41'; ctx.fillRect(paddle.x, paddle.y, paddle.w, paddle.h);
+      ctx.fillStyle = '#ff5ca8'; ctx.fillRect(cpu.x, cpu.y, cpu.w, cpu.h);
+      ctx.fillStyle = '#f1f0df'; ctx.fillRect(ball.x - ball.r, ball.y - ball.r, ball.r * 2, ball.r * 2);
+    }
+
+    function loop(now) {
+      if (!running) { draw(); return; }
+      const dt = Math.min((now - lastTime) / 16.67, 2); lastTime = now;
+      if (keys.has('ArrowUp') || keys.has('w')) paddle.y -= PADDLE_SPEED * dt;
+      if (keys.has('ArrowDown') || keys.has('s')) paddle.y += PADDLE_SPEED * dt;
+      paddle.y = Math.max(0, Math.min(H - paddle.h, paddle.y));
+
+      // The void tracks the ball, but leaves a little room for a human to win.
+      const target = ball.y - cpu.h / 2;
+      const cpuSpeed = PADDLE_SPEED * .72 * dt;
+      cpu.y += Math.max(-cpuSpeed, Math.min(cpuSpeed, target - cpu.y));
+      cpu.y = Math.max(0, Math.min(H - cpu.h, cpu.y));
+
+      ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+      if (ball.y - ball.r <= 0 || ball.y + ball.r >= H) ball.vy *= -1;
+      if (ball.vx < 0 && ball.x - ball.r <= paddle.x + paddle.w && ball.x > paddle.x && ball.y >= paddle.y && ball.y <= paddle.y + paddle.h) {
+        ball.x = paddle.x + paddle.w + ball.r;
+        ball.vx = Math.min(Math.abs(ball.vx) * 1.05, 10);
+        ball.vy += ((ball.y - (paddle.y + paddle.h / 2)) / (paddle.h / 2)) * 2.1;
+      }
+      if (ball.vx > 0 && ball.x + ball.r >= cpu.x && ball.x < cpu.x + cpu.w && ball.y >= cpu.y && ball.y <= cpu.y + cpu.h) {
+        ball.x = cpu.x - ball.r;
+        ball.vx = -Math.min(Math.abs(ball.vx) * 1.04, 9);
+        ball.vy += ((ball.y - (cpu.y + cpu.h / 2)) / (cpu.h / 2)) * 1.6;
+      }
+      if (ball.x < -ball.r) pointFor(false);
+      else if (ball.x > W + ball.r) pointFor(true);
+      draw();
+      if (running) requestAnimationFrame(loop);
+    }
+
+    startButton.addEventListener('click', () => waitingForServe ? beginServe() : beginGame());
+    function beginServe() {
+      overlay.hidden = true; running = true; waitingForServe = false;
+      lastTime = performance.now(); requestAnimationFrame(loop);
+    }
+    document.addEventListener('keydown', event => {
+      const key = event.key.toLowerCase();
+      if (['arrowup', 'arrowdown', ' '].includes(key)) event.preventDefault();
+      keys.add(key);
+      if ((key === ' ' || key === 'enter') && !running && !initialsForm.matches(':focus-within')) {
+        if (waitingForServe) beginServe(); else if (overlayTitle.textContent === 'READY PLAYER ONE?' || overlayTitle.textContent.includes('ROUND')) beginGame();
+      }
+    });
+    document.addEventListener('keyup', event => keys.delete(event.key.toLowerCase()));
+    window.addEventListener('blur', () => keys.clear());
+
+    function bindHold(button, key) {
+      button.addEventListener('pointerdown', event => { event.preventDefault(); keys.add(key); button.setPointerCapture(event.pointerId); });
+      const release = () => keys.delete(key);
+      button.addEventListener('pointerup', release); button.addEventListener('pointercancel', release); button.addEventListener('lostpointercapture', release);
+    }
+    bindHold(document.getElementById('up-button'), 'ArrowUp');
+    bindHold(document.getElementById('down-button'), 'ArrowDown');
+
+    initialsInput.addEventListener('input', () => { initialsInput.value = initialsInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 3); });
+    initialsForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = initialsInput.value.trim().toUpperCase().slice(0, 3);
+      if (!name || pendingScore === null) return;
+      const scores = getScores(); scores.push({ name, score: pendingScore });
+      try { localStorage.setItem(SCORE_KEY, JSON.stringify(scores.sort((a, b) => b.score - a.score).slice(0, 10))); } catch { /* Scores remain playable if browser storage is disabled. */ }
+      initialsForm.hidden = true; initialsInput.value = ''; pendingScore = null;
+      renderScores();
+    });
+
+    renderScores(); draw();
+  </script>
+</body>
+</html>
