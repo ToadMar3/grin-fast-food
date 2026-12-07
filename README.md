@@ -1,18 +1,21 @@
 # $GRIN Arcade
 
-A tiny, static arcade site for **$GRIN — Got Rugged Into Nihility**. Play a Pong-style game against the void, race to five points, and save your initials to the leaderboard.
+A small static arcade for **$GRIN — Got Rugged Into Nihility**. Play Pong against the void, enter initials on the local high-score table, and make a pixel-art profile picture from your own image.
 
-## Run it
+## Run and publish
 
-Open `index.html` in a browser, or publish the repository with GitHub Pages (in the repository settings, choose the `main` branch and `/ (root)` as the publishing source). No build step, framework, paid service, or external dependency is required.
+Open `index.html` in a browser or publish the repository with GitHub Pages from `main` and `/(root)`. No build step, framework, paid service, or external dependency is required.
+
+## GRIN PFP maker
+
+Open **Make a PFP** from the arcade page or visit `pfp.html`. Choose an image (PNG, JPEG, WebP, or GIF; up to 15 MB), randomize one of 100 grin styles, then adjust the position and size sliders to line it up. The full square composition is exported as a 1024 × 1024 PNG; the page shows a circular profile-crop preview. The image is handled locally in your browser and is not uploaded or saved by this site. Pixelation uses nearest-neighbor scaling. The generator does not automatically detect faces, so use the sliders to place the grin.
+
+Only use images you have permission to edit and share.
 
 ## High scores
 
-The top ten scores are stored in the browser's `localStorage`. That means they persist on that browser and device, but are **not shared across visitors**. A genuinely global leaderboard needs a small backend/database service; this static version intentionally needs no account or paid hosting.
+The top ten Pong scores are stored in browser `localStorage`. They persist on that browser and device but are **not shared across visitors**. A global leaderboard requires a database/API service.
 
-## Make it yours
+## Customize
 
-- Edit the text and About section directly in `index.html`.
-- Change the theme colors in the CSS variables near the top of the file.
-- Adjust `WIN_SCORE`, `PADDLE_SPEED`, and `BALL_SPEED` near the beginning of the script to tune the game.
-- This project currently makes no token purchase, wallet, price, or investment claims. Add only links and details you control and want to publish.
+Edit page text, colors, and game settings directly in `index.html` and `pfp.html`. This project does not make token purchase, wallet, price, or investment claims; add only links and details you control and want to publish.
